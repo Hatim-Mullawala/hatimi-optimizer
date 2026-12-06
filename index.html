@@ -617,6 +617,7 @@ function toggleHistoryCard(id) {
 }
 
 const CLOUD_HISTORY_URL = 'https://script.google.com/macros/s/AKfycbzHJw4aXt-2-G08aXyy7YmRCdZcDXqsQYo8eVHDmjnbcuIYqRxlKN9TZmZgWQuSb06f/exec';
+const HAS_CLOUD_URL = Boolean(CLOUD_HISTORY_URL && !CLOUD_HISTORY_URL.includes('PASTE_YOUR_'));
 let cloudHistoryCache = [];
 
 function getLocalHistory() {
@@ -628,7 +629,7 @@ function setLocalHistory(list) {
 }
 
 async function syncHistoryFromCloud() {
-  if (!CLOUD_HISTORY_URL || CLOUD_HISTORY_URL.includes('https://script.google.com/macros/s/AKfycbzHJw4aXt-2-G08aXyy7YmRCdZcDXqsQYo8eVHDmjnbcuIYqRxlKN9TZmZgWQuSb06f/exec')) {
+  if (!HAS_CLOUD_URL) {
     cloudHistoryCache = getLocalHistory();
     renderHistory();
     return;
@@ -677,13 +678,15 @@ async function saveToHistory(totalFeet, totalInches, totalWaste, totalPieces, pl
   setLocalHistory(cloudHistoryCache);
   renderHistory();
 
-  if (CLOUD_HISTORY_URL && !CLOUD_HISTORY_URL.includes('PASTE_YOUR_')) {
+  if (HAS_CLOUD_URL) {
     try {
       await fetch(CLOUD_HISTORY_URL, {
         method: 'POST',
+        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'add', entry })
       });
+      await new Promise(r => setTimeout(r, 800));
       await syncHistoryFromCloud();
     } catch (err) {
       // Offline fallback remains saved in localStorage
@@ -703,18 +706,20 @@ function renderHistory() {
   }
 
   list.innerHTML = history.map(h => {
-    const cutsHtml = (h.plan || []).map((p, idx) => {
-      const cutSum = p.c.reduce((a, b) => a + b, 0);
-      const chargedW = (p.r < 36) ? p.r : 0;
+    const cutsHtml = (Array.isArray(h.plan) ? h.plan : []).map((p, idx) => {
+      const cuts = Array.isArray(p.c) ? p.c : [];
+      const wasteVal = Number(p.r) || 0;
+      const cutSum = cuts.reduce((a, b) => a + (Number(b) || 0), 0);
+      const chargedW = (wasteVal < 36) ? wasteVal : 0;
       const billableIn = cutSum + chargedW;
-      const wasteText = (p.r >= 36) ? `Saved: ${p.r}"` : `Waste: ${p.r}"`;
+      const wasteText = (wasteVal >= 36) ? `Saved: ${wasteVal}"` : `Waste: ${wasteVal}"`;
       return `
         <div class="h-cut-item">
           <div class="h-cut-top">
-            <span>#${idx + 1} • ${p.t} (${p.o}")</span>
+            <span>#${idx + 1} • ${p.t || 'PIPE'} (${p.o || 0}")</span>
             <span>Billable: ${billableIn}" (${+(billableIn / 12).toFixed(2)} ft)</span>
           </div>
-          <div class="h-cut-seq">Cut: <b>${p.c.join('" + ')}"</b></div>
+          <div class="h-cut-seq">Cut: <b>${cuts.length ? cuts.join('" + ') + '"' : '—'}</b></div>
           <div class="h-cut-foot">
             <span style="color:${p.s ? '#8f6b18' : '#c62828'};">${p.s ? 'SAFE' : 'CHARGE FULL'}</span>
             <span>${wasteText}</span>
@@ -727,8 +732,8 @@ function renderHistory() {
       <div id="hcard-${h.id}" class="history-card">
         <div class="history-row-header" onclick="toggleHistoryCard(${h.id})">
           <div>
-            <div class="h-meta">${h.date} • ${h.catName}</div>
-            <div class="h-main"><span>${h.totalFeet} FT</span> (${h.totalInches}" • ${h.totalPieces} Pcs)</div>
+            <div class="h-meta">${h.date || ''} • ${h.catName || ''}</div>
+            <div class="h-main"><span>${h.totalFeet || '0.00'} FT</span> (${h.totalInches || 0}" • ${h.totalPieces || 0} Pcs)</div>
           </div>
           <div class="h-controls" onclick="event.stopPropagation()">
             <button type="button" class="icon-btn load-btn" title="Load into inputs" onclick="loadHistory(${h.id})">
@@ -808,10 +813,11 @@ async function deleteHistory(id) {
   cloudHistoryCache = (cloudHistoryCache.length ? cloudHistoryCache : getLocalHistory()).filter(h => String(h.id) !== String(id));
   setLocalHistory(cloudHistoryCache);
   renderHistory();
-  if (CLOUD_HISTORY_URL && !CLOUD_HISTORY_URL.includes('PASTE_YOUR_')) {
+  if (HAS_CLOUD_URL) {
     try {
       await fetch(CLOUD_HISTORY_URL, {
         method: 'POST',
+        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'delete', id })
       });
@@ -824,10 +830,11 @@ async function clearAllHistory() {
   cloudHistoryCache = [];
   setLocalHistory([]);
   renderHistory();
-  if (CLOUD_HISTORY_URL && !CLOUD_HISTORY_URL.includes('PASTE_YOUR_')) {
+  if (HAS_CLOUD_URL) {
     try {
       await fetch(CLOUD_HISTORY_URL, {
         method: 'POST',
+        mode: 'no-cors',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({ action: 'clear' })
       });
