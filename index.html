@@ -64,9 +64,9 @@
         box-sizing: border-box !important;
     }
     
-   .print-header { display: flex !important; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }
-    .print-total { margin-top: 6px; padding: 3px 8px; border: 1.5px solid black; font-size: 11pt; font-weight: 900; color: black; }
-    .print-header h2 { font-size: 16pt; margin: 0; color: black; text-align: center; line-height: 1.2; font-weight: 900; }
+  .print-header { display: block !important; text-align: center; padding: 8px 4px; align-self: center; }
+    .print-header h2 { font-size: 16pt; margin: 0 0 6px 0; color: black !important; text-align: center; line-height: 1.2; font-weight: 900; }
+    .print-total { display: inline-block !important; padding: 4px 8px; border: 1.5px solid black !important; font-size: 10pt !important; font-weight: 900; color: black !important; line-height: 1.3; }rint-header h2 { font-size: 16pt; margin: 0; color: black; text-align: center; line-height: 1.2; font-weight: 900; }
     
     .card { border: 2px solid black !important; padding: 6px !important; background: white !important; page-break-inside: avoid; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; display: flex; flex-direction: column; justify-content: center; }
     .card .pick { font-size: 14pt !important; line-height: 1.1; color: black !important; }
@@ -92,9 +92,9 @@
     gap: 8px !important; 
     box-sizing: border-box !important; 
 }
-.pdf-export .print-header { display: flex !important; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }
-.pdf-export .print-total { margin-top: 8px; padding: 4px 10px; border: 2px solid black; font-size: 12pt; font-weight: 900; color: black !important; }
-.pdf-export .print-header h2 { font-size: 18pt; margin: 0; color: black !important; text-align: center; line-height: 1.2; font-weight: 900; }
+.pdf-export .print-header { display: block !important; text-align: center; padding: 8px 4px; align-self: center; }
+.pdf-export .print-header h2 { font-size: 17pt; margin: 0 0 8px 0; color: black !important; text-align: center; line-height: 1.2; font-weight: 900; }
+.pdf-export .print-total { display: inline-block !important; padding: 5px 8px; border: 2px solid black !important; font-size: 11pt !important; font-weight: 900; color: black !important; line-height: 1.3; }
 
 .pdf-export .card { border: 2.5px solid black !important; padding: 8px !important; background: white !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; page-break-inside: avoid; box-sizing: border-box !important; display: flex; flex-direction: column; justify-content: center; }
 .pdf-export .card .pick { font-size: 16pt !important; line-height: 1.1; color: black !important; }
@@ -281,17 +281,18 @@
         } else break;
     }
 
-    // --- CALCULATE TOTAL SUM OF ALL CUT PIPES + WASTAGE IN FEET ---
+// --- CALCULATE TOTAL SUM OF ALL CUT PIPES + WASTAGE IN FEET ---
     let totalInchesCut = 0;
     let totalWasteCharged = 0;
+    let totalPieces = 0;
 
     plan.forEach(p => {
         let currentCardSum = p.c.reduce((a, b) => a + b, 0);
-        // If leftover is under 36", it can't be sold later, so add to customer's total
         let chargeableWaste = (p.r < 36) ? p.r : 0; 
         
         totalInchesCut += (currentCardSum + chargeableWaste);
         totalWasteCharged += chargeableWaste;
+        totalPieces += p.c.length;
     });
     let totalFeetCut = (totalInchesCut / 12).toFixed(2);
 // --- RENDER ---
@@ -307,11 +308,13 @@
 
     outputHtml += `<div class="cards-grid">`;
     
-// Header is now inside the grid with Total FT right below the shop name
-    outputHtml += `
+outputHtml += `
     <div class="print-header">
         <h2>HATIMI<br>HARDWARE</h2>
-        <div class="print-total">TOTAL: ${totalFeetCut} FT</div>
+        <div class="print-total">
+            TOTAL: ${totalFeetCut} FT<br>
+            <span style="font-size:0.8em; font-weight:700;">(${totalInchesCut}" | ${totalPieces} Pcs)</span>
+        </div>
     </div>`;
 
     plan.forEach(p => {
@@ -337,6 +340,7 @@ async function sharePlan() {
     const savedScroll = window.scrollY;
     window.scrollTo(0, 0);
     res.classList.add('pdf-export');
+    await new Promise(r => setTimeout(r, 150));
 
    const opt = {
         // [Top, Left, Bottom, Right]
