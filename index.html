@@ -64,7 +64,8 @@
         box-sizing: border-box !important;
     }
     
-    .print-header { display: flex !important; align-items: center; justify-content: center; padding: 10px; }
+   .print-header { display: flex !important; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }
+    .print-total { margin-top: 6px; padding: 3px 8px; border: 1.5px solid black; font-size: 11pt; font-weight: 900; color: black; }
     .print-header h2 { font-size: 16pt; margin: 0; color: black; text-align: center; line-height: 1.2; font-weight: 900; }
     
     .card { border: 2px solid black !important; padding: 6px !important; background: white !important; page-break-inside: avoid; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; display: flex; flex-direction: column; justify-content: center; }
@@ -91,7 +92,8 @@
     gap: 8px !important; 
     box-sizing: border-box !important; 
 }
-.pdf-export .print-header { display: flex !important; align-items: center; justify-content: center; padding: 10px; }
+.pdf-export .print-header { display: flex !important; flex-direction: column; align-items: center; justify-content: center; padding: 8px; }
+.pdf-export .print-total { margin-top: 8px; padding: 4px 10px; border: 2px solid black; font-size: 12pt; font-weight: 900; color: black !important; }
 .pdf-export .print-header h2 { font-size: 18pt; margin: 0; color: black !important; text-align: center; line-height: 1.2; font-weight: 900; }
 
 .pdf-export .card { border: 2.5px solid black !important; padding: 8px !important; background: white !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; page-break-inside: avoid; box-sizing: border-box !important; display: flex; flex-direction: column; justify-content: center; }
@@ -305,10 +307,11 @@
 
     outputHtml += `<div class="cards-grid">`;
     
-    // Header is now inside the grid to sit perfectly next to the first pipe
+// Header is now inside the grid with Total FT right below the shop name
     outputHtml += `
     <div class="print-header">
         <h2>HATIMI<br>HARDWARE</h2>
+        <div class="print-total">TOTAL: ${totalFeetCut} FT</div>
     </div>`;
 
     plan.forEach(p => {
