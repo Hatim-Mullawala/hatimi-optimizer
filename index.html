@@ -616,167 +616,229 @@ function toggleHistoryCard(id) {
     if (card) card.classList.toggle('expanded');
 }
 
-function saveToHistory(totalFeet, totalInches, totalWaste, totalPieces, plan) {
-    const catSelect = document.getElementById('cat');
-    const scraps = Array.from(document.getElementsByClassName('sc')).map(i => i.value).filter(v => v !== '');
-    const reqs = Array.from(document.getElementsByClassName('req-row')).map(row => ({
-        sz: row.querySelector('.sz').value,
-        qty: row.querySelector('.qty').value,
-        unit: row.querySelector('.unit-toggle').dataset.unit
-    })).filter(r => parseFloat(r.sz) > 0);
+const CLOUD_HISTORY_URL = 'https://script.google.com/macros/s/AKfycbzHJw4aXt-2-G08aXyy7YmRCdZcDXqsQYo8eVHDmjnbcuIYqRxlKN9TZmZgWQuSb06f/exec';
+let cloudHistoryCache = [];
 
-    const entry = {
-        id: Date.now(),
-        date: new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
-        cat: catSelect.value,
-        catName: catSelect.options[catSelect.selectedIndex].text.split(' (')[0],
-        s12: document.getElementById('s12').value,
-        s15: document.getElementById('s15').value,
-        s20: document.getElementById('s20').value,
-        scraps,
-        reqs,
-        plan,
-        totalFeet,
-        totalInches,
-        totalWaste,
-        totalPieces
-    };
+function getLocalHistory() {
+  return JSON.parse(localStorage.getItem('hatimi_cut_history') || '[]');
+}
 
-    let history = JSON.parse(localStorage.getItem('hatimi_cut_history') || '[]');
-    history.unshift(entry);
-    if (history.length > 25) history.pop();
-    localStorage.setItem('hatimi_cut_history', JSON.stringify(history));
+function setLocalHistory(list) {
+  localStorage.setItem('hatimi_cut_history', JSON.stringify(list));
+}
+
+async function syncHistoryFromCloud() {
+  if (!CLOUD_HISTORY_URL || CLOUD_HISTORY_URL.includes('https://script.google.com/macros/s/AKfycbzHJw4aXt-2-G08aXyy7YmRCdZcDXqsQYo8eVHDmjnbcuIYqRxlKN9TZmZgWQuSb06f/exec')) {
+    cloudHistoryCache = getLocalHistory();
     renderHistory();
+    return;
+  }
+  try {
+    const res = await fetch(CLOUD_HISTORY_URL, { cache: 'no-store' });
+    const data = await res.json();
+    if (Array.isArray(data)) {
+      cloudHistoryCache = data;
+      setLocalHistory(data);
+    }
+  } catch (err) {
+    cloudHistoryCache = getLocalHistory();
+  }
+  renderHistory();
+}
+
+async function saveToHistory(totalFeet, totalInches, totalWaste, totalPieces, plan) {
+  const catSelect = document.getElementById('cat');
+  const scraps = Array.from(document.getElementsByClassName('sc')).map(i => i.value).filter(v => v !== '');
+  const reqs = Array.from(document.getElementsByClassName('req-row')).map(row => ({
+    sz: row.querySelector('.sz').value,
+    qty: row.querySelector('.qty').value,
+    unit: row.querySelector('.unit-toggle').dataset.unit
+  })).filter(r => parseFloat(r.sz) > 0);
+
+  const entry = {
+    id: Date.now(),
+    date: new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+    cat: catSelect.value,
+    catName: catSelect.options[catSelect.selectedIndex].text.split(' (')[0],
+    s12: document.getElementById('s12').value,
+    s15: document.getElementById('s15').value,
+    s20: document.getElementById('s20').value,
+    scraps,
+    reqs,
+    plan,
+    totalFeet,
+    totalInches,
+    totalWaste,
+    totalPieces
+  };
+
+  cloudHistoryCache.unshift(entry);
+  if (cloudHistoryCache.length > 50) cloudHistoryCache.pop();
+  setLocalHistory(cloudHistoryCache);
+  renderHistory();
+
+  if (CLOUD_HISTORY_URL && !CLOUD_HISTORY_URL.includes('PASTE_YOUR_')) {
+    try {
+      await fetch(CLOUD_HISTORY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'add', entry })
+      });
+      await syncHistoryFromCloud();
+    } catch (err) {
+      // Offline fallback remains saved in localStorage
+    }
+  }
 }
 
 function renderHistory() {
-    const list = document.getElementById('history-list');
-    const badge = document.getElementById('historyCountBadge');
-    const history = JSON.parse(localStorage.getItem('hatimi_cut_history') || '[]');
-    badge.innerText = history.length;
+  const list = document.getElementById('history-list');
+  const badge = document.getElementById('historyCountBadge');
+  const history = cloudHistoryCache.length ? cloudHistoryCache : getLocalHistory();
+  badge.innerText = history.length;
 
-    if (!history.length) {
-        list.innerHTML = `<p style="font-size:0.78rem; color:#888; margin:4px 0; text-align:center;">No saved cutting plans yet.</p>`;
-        return;
-    }
+  if (!history.length) {
+    list.innerHTML = `<p style="font-size:0.78rem; color:#888; margin:4px 0; text-align:center;">No saved cutting plans yet.</p>`;
+    return;
+  }
 
-    list.innerHTML = history.map(h => {
-        const cutsHtml = (h.plan || []).map((p, idx) => {
-            const cutSum = p.c.reduce((a, b) => a + b, 0);
-            const chargedW = (p.r < 36) ? p.r : 0;
-            const billableIn = cutSum + chargedW;
-            const wasteText = (p.r >= 36) ? `Saved: ${p.r}"` : `Waste: ${p.r}"`;
-            return `
-                <div class="h-cut-item">
-                    <div class="h-cut-top">
-                        <span>#${idx + 1} • ${p.t} (${p.o}")</span>
-                        <span>Billable: ${billableIn}" (${+(billableIn / 12).toFixed(2)} ft)</span>
-                    </div>
-                    <div class="h-cut-seq">Cut: <b>${p.c.join('" + ')}"</b></div>
-                    <div class="h-cut-foot">
-                        <span style="color:${p.s ? '#8f6b18' : '#c62828'};">${p.s ? 'SAFE' : 'CHARGE FULL'}</span>
-                        <span>${wasteText}</span>
-                    </div>
-                </div>
-            `;
-        }).join('');
-
-        return `
-            <div id="hcard-${h.id}" class="history-card">
-                <div class="history-row-header" onclick="toggleHistoryCard(${h.id})">
-                    <div>
-                        <div class="h-meta">${h.date} • ${h.catName}</div>
-                        <div class="h-main"><span>${h.totalFeet} FT</span> (${h.totalInches}" • ${h.totalPieces} Pcs)</div>
-                    </div>
-                    <div class="h-controls" onclick="event.stopPropagation()">
-                        <button type="button" class="icon-btn load-btn" title="Load into inputs" onclick="loadHistory(${h.id})">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                                <polyline points="7 10 12 15 17 10"></polyline>
-                                <line x1="12" y1="15" x2="12" y2="3"></line>
-                            </svg>
-                        </button>
-                        <button type="button" class="icon-btn del-btn" title="Delete entry" onclick="deleteHistory(${h.id})">
-                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="3 6 5 6 21 6"></polyline>
-                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
-                            </svg>
-                        </button>
-                        <button type="button" class="icon-btn" title="View cut details" onclick="toggleHistoryCard(${h.id})">
-                            <svg class="chevron-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-                                <polyline points="6 9 12 15 18 9"></polyline>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-                <div class="history-details">
-                    ${cutsHtml || '<div style="font-size:0.75rem; color:#777;">No cut breakdown stored for this item.</div>'}
-                    <button type="button" class="btn-restore-full" onclick="loadHistory(${h.id})">
-                        <span>↻</span> Restore Inputs &amp; Print Plan
-                    </button>
-                </div>
-            </div>
-        `;
+  list.innerHTML = history.map(h => {
+    const cutsHtml = (h.plan || []).map((p, idx) => {
+      const cutSum = p.c.reduce((a, b) => a + b, 0);
+      const chargedW = (p.r < 36) ? p.r : 0;
+      const billableIn = cutSum + chargedW;
+      const wasteText = (p.r >= 36) ? `Saved: ${p.r}"` : `Waste: ${p.r}"`;
+      return `
+        <div class="h-cut-item">
+          <div class="h-cut-top">
+            <span>#${idx + 1} • ${p.t} (${p.o}")</span>
+            <span>Billable: ${billableIn}" (${+(billableIn / 12).toFixed(2)} ft)</span>
+          </div>
+          <div class="h-cut-seq">Cut: <b>${p.c.join('" + ')}"</b></div>
+          <div class="h-cut-foot">
+            <span style="color:${p.s ? '#8f6b18' : '#c62828'};">${p.s ? 'SAFE' : 'CHARGE FULL'}</span>
+            <span>${wasteText}</span>
+          </div>
+        </div>
+      `;
     }).join('');
+
+    return `
+      <div id="hcard-${h.id}" class="history-card">
+        <div class="history-row-header" onclick="toggleHistoryCard(${h.id})">
+          <div>
+            <div class="h-meta">${h.date} • ${h.catName}</div>
+            <div class="h-main"><span>${h.totalFeet} FT</span> (${h.totalInches}" • ${h.totalPieces} Pcs)</div>
+          </div>
+          <div class="h-controls" onclick="event.stopPropagation()">
+            <button type="button" class="icon-btn load-btn" title="Load into inputs" onclick="loadHistory(${h.id})">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn del-btn" title="Delete entry" onclick="deleteHistory(${h.id})">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+              </svg>
+            </button>
+            <button type="button" class="icon-btn" title="View cut details" onclick="toggleHistoryCard(${h.id})">
+              <svg class="chevron-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="history-details">
+          ${cutsHtml || '<div style="font-size:0.75rem; color:#777;">No cut breakdown stored for this item.</div>'}
+          <button type="button" class="btn-restore-full" onclick="loadHistory(${h.id})">
+            <span>↻</span> Restore Inputs &amp; Print Plan
+          </button>
+        </div>
+      </div>
+    `;
+  }).join('');
 }
 
 function loadHistory(id) {
-    const history = JSON.parse(localStorage.getItem('hatimi_cut_history') || '[]');
-    const item = history.find(h => h.id === id);
-    if (!item) return;
+  const source = cloudHistoryCache.length ? cloudHistoryCache : getLocalHistory();
+  const item = source.find(h => String(h.id) === String(id));
+  if (!item) return;
 
-    document.getElementById('cat').value = item.cat;
-    toggleStock();
-    document.getElementById('s12').value = item.s12;
-    document.getElementById('s15').value = item.s15;
-    document.getElementById('s20').value = item.s20;
+  document.getElementById('cat').value = item.cat;
+  toggleStock();
+  document.getElementById('s12').value = item.s12;
+  document.getElementById('s15').value = item.s15;
+  document.getElementById('s20').value = item.s20;
 
-    const scrapsDiv = document.getElementById('scraps');
-    scrapsDiv.innerHTML = '';
-    if (item.scraps && item.scraps.length > 0) {
-        item.scraps.forEach((val, idx) => {
-            const i = document.createElement('input');
-            i.className = 'sc'; i.type = 'number'; i.value = val; i.placeholder = 'Inches';
-            if (idx > 0) i.style.marginTop = '10px';
-            scrapsDiv.appendChild(i);
-        });
-    } else {
-        scrapsDiv.innerHTML = `<input type="number" class="sc" placeholder="Ex: 84">`;
-    }
-
-    const needsDiv = document.getElementById('needs');
-    needsDiv.innerHTML = '';
-    (item.reqs || []).forEach(r => {
-        const d = document.createElement('div');
-        d.className = 'req-row';
-        d.innerHTML = `
-            <input type="number" class="sz" value="${r.sz}" placeholder="Size">
-            <input type="number" class="qty" value="${r.qty}">
-            <div class="unit-toggle" data-unit="${r.unit}">
-                <button type="button" class="unit-btn ${r.unit === 'in' ? 'active' : ''}" onclick="setUnit(this, 'in')">IN</button>
-                <button type="button" class="unit-btn ${r.unit === 'ft' ? 'active' : ''}" onclick="setUnit(this, 'ft')">FT</button>
-            </div>`;
-        needsDiv.appendChild(d);
+  const scrapsDiv = document.getElementById('scraps');
+  scrapsDiv.innerHTML = '';
+  if (item.scraps && item.scraps.length > 0) {
+    item.scraps.forEach((val, idx) => {
+      const i = document.createElement('input');
+      i.className = 'sc'; i.type = 'number'; i.value = val; i.placeholder = 'Inches';
+      if (idx > 0) i.style.marginTop = '10px';
+      scrapsDiv.appendChild(i);
     });
+  } else {
+    scrapsDiv.innerHTML = `<input type="number" class="sc" placeholder="Ex: 84">`;
+  }
 
-    calc(true);
+  const needsDiv = document.getElementById('needs');
+  needsDiv.innerHTML = '';
+  (item.reqs || []).forEach(r => {
+    const d = document.createElement('div');
+    d.className = 'req-row';
+    d.innerHTML = `
+      <input type="number" class="sz" value="${r.sz}" placeholder="Size">
+      <input type="number" class="qty" value="${r.qty}">
+      <div class="unit-toggle" data-unit="${r.unit}">
+        <button type="button" class="unit-btn ${r.unit === 'in' ? 'active' : ''}" onclick="setUnit(this, 'in')">IN</button>
+        <button type="button" class="unit-btn ${r.unit === 'ft' ? 'active' : ''}" onclick="setUnit(this, 'ft')">FT</button>
+      </div>`;
+    needsDiv.appendChild(d);
+  });
+
+  calc(true);
 }
 
-function deleteHistory(id) {
-    let history = JSON.parse(localStorage.getItem('hatimi_cut_history') || '[]');
-    history = history.filter(h => h.id !== id);
-    localStorage.setItem('hatimi_cut_history', JSON.stringify(history));
-    renderHistory();
+async function deleteHistory(id) {
+  cloudHistoryCache = (cloudHistoryCache.length ? cloudHistoryCache : getLocalHistory()).filter(h => String(h.id) !== String(id));
+  setLocalHistory(cloudHistoryCache);
+  renderHistory();
+  if (CLOUD_HISTORY_URL && !CLOUD_HISTORY_URL.includes('PASTE_YOUR_')) {
+    try {
+      await fetch(CLOUD_HISTORY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'delete', id })
+      });
+    } catch (err) {}
+  }
 }
 
-function clearAllHistory() {
-    if (confirm('Clear all saved cutting history?')) {
-        localStorage.removeItem('hatimi_cut_history');
-        renderHistory();
-    }
+async function clearAllHistory() {
+  if (!confirm('Clear all saved cutting history across devices?')) return;
+  cloudHistoryCache = [];
+  setLocalHistory([]);
+  renderHistory();
+  if (CLOUD_HISTORY_URL && !CLOUD_HISTORY_URL.includes('PASTE_YOUR_')) {
+    try {
+      await fetch(CLOUD_HISTORY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'clear' })
+      });
+    } catch (err) {}
+  }
 }
 
-window.addEventListener('DOMContentLoaded', renderHistory);
+window.addEventListener('DOMContentLoaded', () => {
+  renderHistory();
+  syncHistoryFromCloud();
+});
 </script>
 </body>
 </html>
