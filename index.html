@@ -49,6 +49,189 @@
         .summary-card p { margin: 0; font-size: 0.9rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: #bbb; }
         .summary-card .total-val { font-size: 1.8rem; font-weight: 900; color: white; margin-top: 4px; }
         .summary-card .total-val span { color: var(--gold); }
+        /* Top Collapsible Cutting History Bar */
+.history-bar {
+    background: #141414;
+    border-bottom: 1px solid #2c2c2c;
+    color: #fff;
+}
+.history-toggle-btn {
+    width: 100%;
+    background: #141414;
+    color: #fff;
+    border: none;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-family: inherit;
+}
+.history-toggle-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #f3f3f3;
+}
+.history-badge {
+    background: var(--gold);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 900;
+    padding: 2px 7px;
+    border-radius: 999px;
+}
+.history-toggle-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #aaa;
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+.history-panel {
+    display: none;
+    background: #f5f5f5;
+    color: var(--dark);
+    padding: 12px 15px;
+    border-bottom: 2px solid var(--gold);
+    max-height: 65vh;
+    overflow-y: auto;
+}
+.history-panel.open { display: block; }
+.history-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e0e0e0;
+}
+.history-toolbar span {
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    color: #666;
+    letter-spacing: 0.5px;
+}
+.btn-clear-all {
+    background: transparent;
+    border: 1px solid #e5b8b5;
+    color: #c62828;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-transform: uppercase;
+    font-family: inherit;
+}
+.history-card {
+    background: #fff;
+    border: 1px solid #e2e2e2;
+    border-left: 4px solid var(--gold);
+    border-radius: 10px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+}
+.history-row-header {
+    padding: 11px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+.history-row-header:active { background: #fafafa; }
+.h-meta { font-size: 0.68rem; font-weight: 700; color: #777; margin-bottom: 2px; }
+.h-main { font-size: 0.9rem; font-weight: 900; color: var(--dark); }
+.h-main span { color: var(--gold); }
+.h-controls { display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 7px;
+    border: 1px solid #e0e0e0;
+    background: #fff;
+    color: var(--dark);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: inherit;
+}
+.icon-btn.load-btn { background: #fdf8ec; border-color: #e6d39a; color: #8f6b18; }
+.icon-btn.del-btn { background: #fff5f5; border-color: #f3c6c6; color: #c62828; }
+.chevron-svg { transition: transform 0.2s ease; color: #666; }
+.history-card.expanded .chevron-svg { transform: rotate(180deg); color: var(--gold); }
+
+/* Detailed Cut Breakdown Inside Expanded History Card */
+.history-details {
+    display: none;
+    padding: 10px 12px 12px;
+    background: #fcfcfc;
+    border-top: 1px dashed #e2e2e2;
+}
+.history-card.expanded .history-details { display: block; }
+.h-cut-item {
+    background: #fff;
+    border: 1px solid #ececec;
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin-bottom: 7px;
+    font-size: 0.78rem;
+}
+.h-cut-item:last-of-type { margin-bottom: 10px; }
+.h-cut-top {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 800;
+    color: var(--dark);
+    margin-bottom: 3px;
+}
+.h-cut-seq {
+    color: #333;
+    font-weight: 700;
+    font-size: 0.82rem;
+}
+.h-cut-seq b { color: var(--gold); }
+.h-cut-foot {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: #666;
+    margin-top: 3px;
+}
+.btn-restore-full {
+    width: 100%;
+    background: var(--dark);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-family: inherit;
+}
+.btn-restore-full span { color: var(--gold); }
      /* Direct Print */
 @media print {
     @page { size: A4 portrait; margin: 0; }
@@ -106,6 +289,40 @@
 <body>
 <div class="dashboard">
     <header><h1>HATIMI <span>HARDWARE</span></h1></header>
+    <div class="history-bar no-print-zone">
+    <button type="button" class="history-toggle-btn" onclick="toggleHistoryDrawer()">
+        <div class="history-toggle-left">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#b38b2d" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                <path d="M3 3v5h5"></path>
+                <path d="M12 7v5l4 2"></path>
+            </svg>
+            <span>Cutting History</span>
+            <span id="historyCountBadge" class="history-badge">0</span>
+        </div>
+        <div class="history-toggle-right">
+            <span id="historyToggleLabel">Show</span>
+            <svg id="drawerChevron" class="chevron-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+        </div>
+    </button>
+    <div id="historyPanel" class="history-panel">
+        <div class="history-toolbar">
+            <span>Tap a record to view pipe cuts</span>
+            <button type="button" class="btn-clear-all" onclick="clearAllHistory()">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="3 6 5 6 21 6"></polyline>
+                    <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                    <path d="M10 11v6"></path>
+                    <path d="M14 11v6"></path>
+                </svg>
+                Clear
+            </button>
+        </div>
+        <div id="history-list"></div>
+    </div>
+</div>
     <div class="content">
         <div class="section">
             <h3>1. Inventory Stock</h3>
@@ -176,7 +393,7 @@
         search(target, [], 0); return best;
     }
 
-    function calc() {
+    function calc(isFromHistory = false) {
     const res = document.getElementById('results');
     const cat = document.getElementById('cat').value;
     let stock = { 
@@ -323,6 +540,9 @@ outputHtml += `
     
     outputHtml += `</div>`;
     res.innerHTML = outputHtml; 
+    if (plan.length > 0 && !isFromHistory) {
+        saveToHistory(totalFeetCut, totalInchesCut, totalWasteCharged, totalPieces, plan);
+    }
     res.scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -382,6 +602,181 @@ async function sharePlan() {
         btn.innerText = '📲 SHARE / PRINT CUTTING PLAN';
     }
 }
+function toggleHistoryDrawer() {
+    const panel = document.getElementById('historyPanel');
+    const label = document.getElementById('historyToggleLabel');
+    const chevron = document.getElementById('drawerChevron');
+    const isOpen = panel.classList.toggle('open');
+    label.innerText = isOpen ? 'Hide' : 'Show';
+    chevron.style.transform = isOpen ? 'rotate(180deg)' : 'rotate(0deg)';
+}
+
+function toggleHistoryCard(id) {
+    const card = document.getElementById('hcard-' + id);
+    if (card) card.classList.toggle('expanded');
+}
+
+function saveToHistory(totalFeet, totalInches, totalWaste, totalPieces, plan) {
+    const catSelect = document.getElementById('cat');
+    const scraps = Array.from(document.getElementsByClassName('sc')).map(i => i.value).filter(v => v !== '');
+    const reqs = Array.from(document.getElementsByClassName('req-row')).map(row => ({
+        sz: row.querySelector('.sz').value,
+        qty: row.querySelector('.qty').value,
+        unit: row.querySelector('.unit-toggle').dataset.unit
+    })).filter(r => parseFloat(r.sz) > 0);
+
+    const entry = {
+        id: Date.now(),
+        date: new Date().toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }),
+        cat: catSelect.value,
+        catName: catSelect.options[catSelect.selectedIndex].text.split(' (')[0],
+        s12: document.getElementById('s12').value,
+        s15: document.getElementById('s15').value,
+        s20: document.getElementById('s20').value,
+        scraps,
+        reqs,
+        plan,
+        totalFeet,
+        totalInches,
+        totalWaste,
+        totalPieces
+    };
+
+    let history = JSON.parse(localStorage.getItem('hatimi_cut_history') || '[]');
+    history.unshift(entry);
+    if (history.length > 25) history.pop();
+    localStorage.setItem('hatimi_cut_history', JSON.stringify(history));
+    renderHistory();
+}
+
+function renderHistory() {
+    const list = document.getElementById('history-list');
+    const badge = document.getElementById('historyCountBadge');
+    const history = JSON.parse(localStorage.getItem('hatimi_cut_history') || '[]');
+    badge.innerText = history.length;
+
+    if (!history.length) {
+        list.innerHTML = `<p style="font-size:0.78rem; color:#888; margin:4px 0; text-align:center;">No saved cutting plans yet.</p>`;
+        return;
+    }
+
+    list.innerHTML = history.map(h => {
+        const cutsHtml = (h.plan || []).map((p, idx) => {
+            const cutSum = p.c.reduce((a, b) => a + b, 0);
+            const chargedW = (p.r < 36) ? p.r : 0;
+            const billableIn = cutSum + chargedW;
+            const wasteText = (p.r >= 36) ? `Saved: ${p.r}"` : `Waste: ${p.r}"`;
+            return `
+                <div class="h-cut-item">
+                    <div class="h-cut-top">
+                        <span>#${idx + 1} • ${p.t} (${p.o}")</span>
+                        <span>Billable: ${billableIn}" (${+(billableIn / 12).toFixed(2)} ft)</span>
+                    </div>
+                    <div class="h-cut-seq">Cut: <b>${p.c.join('" + ')}"</b></div>
+                    <div class="h-cut-foot">
+                        <span style="color:${p.s ? '#8f6b18' : '#c62828'};">${p.s ? 'SAFE' : 'CHARGE FULL'}</span>
+                        <span>${wasteText}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div id="hcard-${h.id}" class="history-card">
+                <div class="history-row-header" onclick="toggleHistoryCard(${h.id})">
+                    <div>
+                        <div class="h-meta">${h.date} • ${h.catName}</div>
+                        <div class="h-main"><span>${h.totalFeet} FT</span> (${h.totalInches}" • ${h.totalPieces} Pcs)</div>
+                    </div>
+                    <div class="h-controls" onclick="event.stopPropagation()">
+                        <button type="button" class="icon-btn load-btn" title="Load into inputs" onclick="loadHistory(${h.id})">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="7 10 12 15 17 10"></polyline>
+                                <line x1="12" y1="15" x2="12" y2="3"></line>
+                            </svg>
+                        </button>
+                        <button type="button" class="icon-btn del-btn" title="Delete entry" onclick="deleteHistory(${h.id})">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="3 6 5 6 21 6"></polyline>
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+                            </svg>
+                        </button>
+                        <button type="button" class="icon-btn" title="View cut details" onclick="toggleHistoryCard(${h.id})">
+                            <svg class="chevron-svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <div class="history-details">
+                    ${cutsHtml || '<div style="font-size:0.75rem; color:#777;">No cut breakdown stored for this item.</div>'}
+                    <button type="button" class="btn-restore-full" onclick="loadHistory(${h.id})">
+                        <span>↻</span> Restore Inputs &amp; Print Plan
+                    </button>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function loadHistory(id) {
+    const history = JSON.parse(localStorage.getItem('hatimi_cut_history') || '[]');
+    const item = history.find(h => h.id === id);
+    if (!item) return;
+
+    document.getElementById('cat').value = item.cat;
+    toggleStock();
+    document.getElementById('s12').value = item.s12;
+    document.getElementById('s15').value = item.s15;
+    document.getElementById('s20').value = item.s20;
+
+    const scrapsDiv = document.getElementById('scraps');
+    scrapsDiv.innerHTML = '';
+    if (item.scraps && item.scraps.length > 0) {
+        item.scraps.forEach((val, idx) => {
+            const i = document.createElement('input');
+            i.className = 'sc'; i.type = 'number'; i.value = val; i.placeholder = 'Inches';
+            if (idx > 0) i.style.marginTop = '10px';
+            scrapsDiv.appendChild(i);
+        });
+    } else {
+        scrapsDiv.innerHTML = `<input type="number" class="sc" placeholder="Ex: 84">`;
+    }
+
+    const needsDiv = document.getElementById('needs');
+    needsDiv.innerHTML = '';
+    (item.reqs || []).forEach(r => {
+        const d = document.createElement('div');
+        d.className = 'req-row';
+        d.innerHTML = `
+            <input type="number" class="sz" value="${r.sz}" placeholder="Size">
+            <input type="number" class="qty" value="${r.qty}">
+            <div class="unit-toggle" data-unit="${r.unit}">
+                <button type="button" class="unit-btn ${r.unit === 'in' ? 'active' : ''}" onclick="setUnit(this, 'in')">IN</button>
+                <button type="button" class="unit-btn ${r.unit === 'ft' ? 'active' : ''}" onclick="setUnit(this, 'ft')">FT</button>
+            </div>`;
+        needsDiv.appendChild(d);
+    });
+
+    calc(true);
+}
+
+function deleteHistory(id) {
+    let history = JSON.parse(localStorage.getItem('hatimi_cut_history') || '[]');
+    history = history.filter(h => h.id !== id);
+    localStorage.setItem('hatimi_cut_history', JSON.stringify(history));
+    renderHistory();
+}
+
+function clearAllHistory() {
+    if (confirm('Clear all saved cutting history?')) {
+        localStorage.removeItem('hatimi_cut_history');
+        renderHistory();
+    }
+}
+
+window.addEventListener('DOMContentLoaded', renderHistory);
 </script>
 </body>
 </html>
